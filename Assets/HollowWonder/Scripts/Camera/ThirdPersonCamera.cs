@@ -2,9 +2,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Simple third-person orbit camera.
-/// Mouse moves the camera around the target, a sphere cast pulls the camera in
-/// when a wall is between it and the player so it never clips through geometry.
+/// Simple third-person orbit camera with mouse-wheel zoom.
+/// Mouse moves the camera around the target, the wheel zooms in/out smoothly between
+/// a minimum and maximum distance, and a sphere cast pulls the camera in when a wall
+/// is between it and the player so it never clips through geometry.
 /// </summary>
 public class ThirdPersonCamera : MonoBehaviour
 {
@@ -19,6 +20,16 @@ public class ThirdPersonCamera : MonoBehaviour
     public float maxPitch = 70f;
     public float startPitch = 12f;
 
+    [Header("Zoom")]
+    [Tooltip("Closest the camera can zoom in towards the player.")]
+    public float minDistance = 1.8f;
+    [Tooltip("Furthest the camera can zoom out from the player.")]
+    public float maxDistance = 6.0f;
+    [Tooltip("Distance change per mouse-wheel notch.")]
+    public float zoomStep = 0.5f;
+    [Tooltip("Higher values make zoom transitions snappier.")]
+    public float zoomSmoothSpeed = 10f;
+
     [Header("Smoothing")]
     public float followSmooth = 14f;
     public float collisionRadius = 0.25f;
@@ -28,6 +39,8 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private float yaw;
     private float pitch;
+    private float targetDistance;
+    private float currentDistance;
     private Vector3 smoothPivot;
 
     void Start()
@@ -39,6 +52,8 @@ public class ThirdPersonCamera : MonoBehaviour
         }
 
         pitch = startPitch;
+        targetDistance = Mathf.Clamp(distance, minDistance, maxDistance);
+        currentDistance = targetDistance;
 
         if (target != null)
         {
@@ -82,21 +97,33 @@ public class ThirdPersonCamera : MonoBehaviour
             yaw += delta.x * mouseSensitivity;
             pitch -= delta.y * mouseSensitivity;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+
+            // Mouse wheel zoom. Windows reports 120 per notch; normalise so one notch is one
+            // zoomStep while still supporting fractional trackpad scrolling.
+            float scroll = Mouse.current.scroll.ReadValue().y;
+            if (Mathf.Abs(scroll) > 0.001f)
+            {
+                float notches = Mathf.Abs(scroll) >= 1f ? scroll / 120f : scroll;
+                targetDistance = Mathf.Clamp(targetDistance - notches * zoomStep, minDistance, maxDistance);
+            }
         }
+
+        // Smoothly ease towards the requested zoom distance.
+        currentDistance = Mathf.Lerp(currentDistance, targetDistance, 1f - Mathf.Exp(-zoomSmoothSpeed * Time.deltaTime));
 
         Vector3 pivot = target.position + Vector3.up * heightOffset;
         smoothPivot = Vector3.Lerp(smoothPivot, pivot, followSmooth * Time.deltaTime);
 
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 desired = smoothPivot - rotation * Vector3.forward * distance;
+        Vector3 desired = smoothPivot - rotation * Vector3.forward * currentDistance;
 
-        float allowed = distance;
+        float allowed = currentDistance;
         Vector3 dir = desired - smoothPivot;
         float len = dir.magnitude;
         if (len > 0.001f)
         {
             dir /= len;
-            RaycastHit[] hits = Physics.SphereCastAll(smoothPivot, collisionRadius, dir, distance,
+            RaycastHit[] hits = Physics.SphereCastAll(smoothPivot, collisionRadius, dir, currentDistance,
                 ~0, QueryTriggerInteraction.Ignore);
 
             for (int i = 0; i < hits.Length; i++)

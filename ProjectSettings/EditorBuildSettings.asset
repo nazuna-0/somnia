@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Scene1_Orphanage.unity
+    guid: 07bf389c73e634a4d943b88f15f62129
+  - enabled: 1
     path: Assets/Scenes/AsylumDemo.unity
     guid: 4937d83a52672ef448bb8d14f60e4ed1
   - enabled: 1

@@ -63,6 +63,12 @@ public class EnemyAI : MonoBehaviour
     [Header("Debug")]
     public bool logStateChanges;
 
+    [Header("Animation (optional)")]
+    [Tooltip("Optional Animator on the enemy visual. When assigned/available, Speed (current m/s) and Running (Chase state) are driven every Step.")]
+    public Animator animator;
+    public string animatorSpeedParameter = "Speed";
+    public string animatorRunningParameter = "Running";
+
     public State CurrentState { get; private set; } = State.Patrol;
     public int CurrentWaypointIndex => waypointIndex;
     public int LapsCompleted { get; private set; }
@@ -82,6 +88,10 @@ public class EnemyAI : MonoBehaviour
     bool hasLineOfSight;
     bool initialised;
     bool returnPointChosen;
+    int animatorSpeedHash;
+    int animatorRunningHash;
+    bool hasAnimatorSpeed;
+    bool hasAnimatorRunning;
 
     void Awake()
     {
@@ -131,6 +141,7 @@ public class EnemyAI : MonoBehaviour
         }
 
         ApplyMovement(moveDirection, desiredSpeed, deltaTime);
+        DriveAnimator();
     }
 
     void EnsureInitialised()
@@ -148,9 +159,30 @@ public class EnemyAI : MonoBehaviour
         if (patrolRoute != null && patrolRoute.Count > 0)
             waypointIndex = Mathf.Clamp(startWaypoint, 0, patrolRoute.Count - 1);
 
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            animatorSpeedHash = Animator.StringToHash(animatorSpeedParameter);
+            animatorRunningHash = Animator.StringToHash(animatorRunningParameter);
+            foreach (AnimatorControllerParameter p in animator.parameters)
+            {
+                if (p.nameHash == animatorSpeedHash && p.type == AnimatorControllerParameterType.Float) hasAnimatorSpeed = true;
+                else if (p.nameHash == animatorRunningHash && p.type == AnimatorControllerParameterType.Bool) hasAnimatorRunning = true;
+            }
+        }
+
         LastKnownTargetPosition = transform.position;
         CurrentState = State.Patrol;
         initialised = true;
+    }
+
+    void DriveAnimator()
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+        // Edit-mode validation steps the FSM without a running Animator; only drive real instances.
+        if (!animator.isInitialized) return;
+        if (hasAnimatorSpeed) animator.SetFloat(animatorSpeedHash, currentSpeed);
+        if (hasAnimatorRunning) animator.SetBool(animatorRunningHash, CurrentState == State.Chase);
     }
 
     void UpdateSenses(float deltaTime)

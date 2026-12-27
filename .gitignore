@@ -49,3 +49,15 @@ crashlytics-build.properties
 # OS files
 .DS_Store
 Thumbs.db
+
+# Third-party asset packs: kept on the local machine only, because this repository is public
+/Assets/Scene 1/
+/Assets/Scene 1.meta
+/Assets/Abandoned_Asylum/
+/Assets/Dnk_Dev/
+/Assets/Dnk_Dev.meta
+/Assets/VintageVictorianWallpapersFree/
+/Assets/BathroomPack/
+/Assets/BathroomPack.meta
+/Assets/PlayerController/
+/Assets/HollowWonder/Art/OrphanageOpening/Textures/*_NormalCopy.*
