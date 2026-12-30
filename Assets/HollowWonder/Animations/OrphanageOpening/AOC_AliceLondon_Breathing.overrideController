@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_AliceLondon_Breathing
+  m_Controller: {fileID: 9100000, guid: e731e1bcdc201ab41aee40518e6526de, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: fbb2a7922871afd43b654e62c25d1198, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6a10696badf37934484a9e98c3a29698, type: 2}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: d2b28861f3945d44eaa743ac2cc5c803, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 1573c33205ae44e4da4e803778a9e848, type: 2}
