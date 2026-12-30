@@ -26,6 +26,11 @@ WASD move, Left Shift run, Space jump, Mouse look, E interact.
 ## Requirements
 Unity 2022.3.62f3, Built-in Render Pipeline.
 
+## Use of AI tools
+Claude Code was used as a development assistant for the Orphanage scene (including its code, generated art and
+tests), the interaction scripts, and the Alice and enemy animation fixes. The game concept, story, floor plans,
+asset selection, testing and design decisions are my own.
+
 ## Credits: third-party assets
 These were not made for this project and belong to their original creators.
 
